@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>RITUALIS | Генератор персональных ритуалов</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+</head>
+<body>
+    <div class="bg-ornament"></div>
+    <div class="particles" id="particles"></div>
+    
+    <div class="app">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+                        <circle cx="24" cy="24" r="22" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                        <path d="M24 8 L24 16 M24 32 L24 40 M16 24 L8 24 M40 24 L32 24 M30 12 L26 18 M18 30 L14 36 M30 36 L26 30 M18 18 L14 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        <circle cx="24" cy="24" r="4" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>RITUALIS</h1>
+                    <p class="tagline">генератор персональных ритуалов | 200+ привычек</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="streak-counter">
+                    <span class="streak-icon">🔥</span>
+                    <span id="streakCount">0</span>
+                    <span>дней подряд</span>
+                </div>
+                <div class="total-completed">
+                    <span>✅</span>
+                    <span id="totalCompleted">0</span>
+                </div>
+                <button id="shareBtn" class="share-btn" title="Поделиться прогрессом">📤</button>
+                <button id="soundToggleBtn" class="sound-btn" title="Звуки">🔊</button>
+            </div>
+        </header>
+
+        <!-- Панель настроек -->
+        <div class="settings-panel">
+            <div class="settings-section">
+                <label>🎯 Количество ритуалов в день</label>
+                <div class="ritual-count-selector">
+                    <button id="decreaseCount" class="count-btn">−</button>
+                    <span id="ritualCount" class="count-value">5</span>
+                    <button id="increaseCount" class="count-btn">+</button>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <label>📅 Категории ритуалов</label>
+                <div class="category-filters" id="categoryFilters"></div>
+            </div>
+            
+            <div class="settings-section">
+                <label>⚙️ Дополнительные настройки</label>
+                <div class="extra-settings">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="includeHardMode">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">🔥 Сложный режим (более интенсивные ритуалы)</span>
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="includeQuickRituals">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">⏱️ Только быстрые ритуалы (до 10 минут)</span>
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="morningOnly">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">🌅 Только утренние ритуалы</span>
+                    </label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="eveningOnly">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">🌙 Только вечерние ритуалы</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-actions">
+                <button id="generateBtn" class="btn-primary">
+                    <span class="btn-icon">✨</span>
+                    Сгенерировать ритуалы
+                </button>
+                <button id="randomBtn" class="btn-secondary">
+                    <span class="btn-icon">🎲</span>
+                    Случайный ритуал
+                </button>
+                <button id="savePresetBtn" class="btn-outline">
+                    <span class="btn-icon">💾</span>
+                    Сохранить пресет
+                </button>
+                <button id="resetAllBtn" class="btn-outline">
+                    <span class="btn-icon">🔄</span>
+                    Сбросить всё
+                </button>
+            </div>
+        </div>
+
+        <!-- Сегодняшняя дата с мантрой и погодой -->
+        <div class="date-header">
+            <div class="date-icon">
+                <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+                    <rect x="8" y="12" width="24" height="24" rx="4" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                    <path d="M12 8 L12 16 M28 8 L28 16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="20" cy="24" r="2" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="date-info">
+                <h2 id="todayDate"></h2>
+                <p id="weekdayName"></p>
+            </div>
+            <div class="weather-info" id="weatherInfo">
+                <span class="weather-icon">☀️</span>
+                <span class="weather-temp" id="weatherTemp">--°C</span>
+            </div>
+            <div class="mantra-of-day" id="mantraOfDay">
+                <span class="mantra-icon">🕊️</span>
+                <span class="mantra-text"></span>
+            </div>
+        </div>
+
+        <!-- Чек-лист дня -->
+        <div class="rituals-container">
+            <div class="rituals-header">
+                <h3>✨ Сегодняшние ритуалы ✨</h3>
+                <div class="progress-container">
+                    <div class="progress-ring">
+                        <svg width="60" height="60" viewBox="0 0 60 60">
+                            <circle cx="30" cy="30" r="26" fill="none" stroke="rgba(0,0,0,0.1)" stroke-width="3"/>
+                            <circle cx="30" cy="30" r="26" fill="none" stroke="#6b46c1" stroke-width="3" stroke-linecap="round" id="progressCircle" style="stroke-dasharray: 163.36; stroke-dashoffset: 163.36; transform: rotate(-90deg); transform-origin: center;"/>
+                        </svg>
+                        <span class="progress-text" id="progressText">0/0</span>
+                    </div>
+                </div>
+            </div>
+            <div id="ritualsList" class="rituals-list"></div>
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">✨</div>
+                <h3>Начни свой путь к лучшей версии себя</h3>
+                <p>Нажми кнопку "Сгенерировать ритуалы", чтобы получить персональный чек-лист на сегодня</p>
+                <button id="quickStartBtn" class="btn-primary" style="margin-top: 20px;">🚀 Быстрый старт</button>
+            </div>
+        </div>
+
+        <!-- Уникальная функция: КОЛЕСО НАСТРОЕНИЯ -->
+        <div class="mood-wheel-container">
+            <div class="mood-wheel-header">
+                <h3>🎡 Колесо настроения</h3>
+                <p>Выбери своё настроение, и я подберу идеальные ритуалы</p>
+            </div>
+            <div class="mood-wheel" id="moodWheel">
+                <div class="mood-segment" data-mood="energetic">💪 Бодрое</div>
+                <div class="mood-segment" data-mood="calm">😌 Спокойное</div>
+                <div class="mood-segment" data-mood="creative">🎨 Творческое</div>
+                <div class="mood-segment" data-mood="focused">🎯 Сосредоточенное</div>
+                <div class="mood-segment" data-mood="social">👥 Общительное</div>
+                <div class="mood-segment" data-mood="reflective">🧘 Рефлексивное</div>
+            </div>
+            <button id="moodGenerateBtn" class="btn-secondary">🎡 Сгенерировать по настроению</button>
+        </div>
+
+        <!-- Уникальная функция: ТАЙМЕР РИТУАЛА -->
+        <div class="timer-container" id="timerContainer" style="display: none;">
+            <div class="timer-header">
+                <h3>⏱️ Таймер ритуала</h3>
+                <button class="timer-close" id="timerCloseBtn">✖</button>
+            </div>
+            <div class="timer-display">
+                <span id="timerMinutes">00</span>:<span id="timerSeconds">00</span>
+            </div>
+            <div class="timer-controls">
+                <button id="timerStartBtn" class="btn-primary">▶ Старт</button>
+                <button id="timerPauseBtn" class="btn-secondary" disabled>⏸ Пауза</button>
+                <button id="timerResetBtn" class="btn-outline">🔄 Сброс</button>
+            </div>
+            <div class="timer-current-ritual" id="timerCurrentRitual"></div>
+        </div>
+
+        <!-- Статистика и достижения -->
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="weeklyCompletion">0%</span>
+                    <span class="stat-label">Выполнено за неделю</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="bestStreak">0</span>
+                    <span class="stat-label">Лучшая серия</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="totalRituals">0</span>
+                    <span class="stat-label">Всего выполнено</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💪</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="motivationQuote">✨</span>
+                    <span class="stat-label">Мотивация дня</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Уровни и достижения -->
+        <div class="achievements-container">
+            <div class="achievements-header">
+                <h3>🏅 Достижения</h3>
+                <span id="achievementsCount">0/12</span>
+            </div>
+            <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+
+        <!-- Архив выполненных ритуалов -->
+        <div class="archive-container">
+            <div class="archive-header" onclick="toggleArchive()">
+                <h3>📦 Архив выполненных ритуалов</h3>
+                <span class="archive-toggle">▼</span>
+            </div>
+            <div id="archiveList" class="archive-list" style="display: none;"></div>
+        </div>
+
+        <!-- Модальное окно для добавления своего ритуала -->
+        <div id="customRitualModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>➕ Добавить свой ритуал</h3>
+                <form id="customRitualForm">
+                    <input type="text" id="customTitle" placeholder="Название ритуала" required>
+                    <select id="customCategory" required>
+                        <option value="mind">🧠 Ментальное здоровье</option>
+                        <option value="body">💪 Тело и спорт</option>
+                        <option value="soul">🌸 Душа и эмоции</option>
+                        <option value="productivity">📊 Продуктивность</option>
+                        <option value="social">👥 Социальные связи</option>
+                        <option value="creativity">🎨 Творчество</option>
+                        <option value="knowledge">📚 Знания</option>
+                        <option value="nature">🌿 Природа</option>
+                    </select>
+                    <select id="customDuration">
+                        <option value="short">⏱️ Быстрый (до 10 мин)</option>
+                        <option value="medium">⏰ Средний (10-30 мин)</option>
+                        <option value="long">🐘 Долгий (более 30 мин)</option>
+                    </select>
+                    <select id="customTimeOfDay">
+                        <option value="morning">🌅 Утро</option>
+                        <option value="day">☀️ День</option>
+                        <option value="evening">🌙 Вечер</option>
+                        <option value="any">🕒 Любое время</option>
+                    </select>
+                    <textarea id="customDescription" placeholder="Описание (как выполнять ритуал?)" rows="3"></textarea>
+                    <button type="submit">✅ Добавить</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Модальное окно для сохранения пресета -->
+        <div id="presetModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>💾 Сохранить пресет</h3>
+                <input type="text" id="presetName" placeholder="Название пресета" required>
+                <button id="savePresetConfirmBtn" class="btn-primary">Сохранить</button>
+                <div id="savedPresetsList" class="saved-presets-list"></div>
+            </div>
+        </div>
+
+        <!-- Модальное окно для статистики -->
+        <div id="statsModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h3>📊 Детальная статистика</h3>
+                <div class="detailed-stats">
+                    <div class="stat-row">
+                        <span>📅 Дней использования:</span>
+                        <span id="totalDays">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>✅ Всего ритуалов выполнено:</span>
+                        <span id="statTotalCompleted">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🔥 Текущая серия:</span>
+                        <span id="statCurrentStreak">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>⭐ Лучшая серия:</span>
+                        <span id="statBestStreak">0</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🏆 Процент выполнения:</span>
+                        <span id="statCompletionRate">0%</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>🎯 Самый частый ритуал:</span>
+                        <span id="topRitual">—</span>
+                    </div>
+                </div>
+                <canvas id="weeklyChart" width="400" height="200" style="margin-top: 20px; width: 100%; height: auto;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
